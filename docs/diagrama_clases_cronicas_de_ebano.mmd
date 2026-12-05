@@ -1,0 +1,264 @@
+---
+config:
+  look: neo
+  layout: elk
+  theme: base
+---
+classDiagram
+  direction TB
+
+  namespace entidades {
+    class Entidad {
+      <<abstract>>
+      -nombre : String
+      -vidaActual : int
+      -vidaMaxima : int
+      -nivel : int
+      #Entidad(nombre : String, vidaMaxima : int, nivel : int)
+      +calcularAtaque()* int
+      +atacar(objetivo : Entidad) int
+      +atacar(objetivo : Entidad, bonus : int) int
+      +recibirDano(cantidad : int) void
+      +curar(cantidad : int) void
+      +estaVivo() boolean
+      +getNombre() String
+      +getVidaActual() int
+      +getVidaMaxima() int
+      +getNivel() int
+      +toString() String
+    }
+    class Personaje {
+      <<abstract>>
+      -inventario : Inventario
+      -equipo : Equipo
+      -armaEquipada : Arma
+      #Personaje(nombre : String, vidaMaxima : int, nivel : int, capacidadInventario : int)
+      +getTipoArma()* TipoArma
+      +getPosicion()* Posicion
+      +atacar(objetivo : Entidad) int
+      +recoger(objeto : Objeto) void
+      +usarObjeto(objeto : Objeto) void
+      +consumir(objeto : Objeto) void
+      +equiparArma(arma : Arma) void
+      +soltarObjetos() List~Objeto~
+      +tieneInventario() boolean
+      +getObjetos() List~Objeto~
+      +getPesoCargado() int
+      +getArmaEquipada() Arma
+      +getEquipo() Equipo
+      +setEquipo(equipo : Equipo) void
+      -verificarInventario() void
+    }
+    class Guerrero {
+      -fuerza : int
+      +Guerrero(nombre : String, vidaMaxima : int, nivel : int, capacidadInventario : int, fuerza : int)
+      +calcularAtaque() int
+      +getTipoArma() TipoArma
+      +getPosicion() Posicion
+      +getFuerza() int
+    }
+    class Mago {
+      -poderMagico : int
+      -mana : int
+      +COSTO_HECHIZO : int = 10$
+      +Mago(nombre : String, vidaMaxima : int, nivel : int, capacidadInventario : int, poderMagico : int, mana : int)
+      +calcularAtaque() int
+      +getTipoArma() TipoArma
+      +getPosicion() Posicion
+      +getMana() int
+    }
+    class Arquero {
+      -punteria : int
+      -flechas : int
+      +Arquero(nombre : String, vidaMaxima : int, nivel : int, capacidadInventario : int, punteria : int, flechas : int)
+      +calcularAtaque() int
+      +getTipoArma() TipoArma
+      +getPosicion() Posicion
+      +getFlechas() int
+    }
+    class Enemigo {
+      <<abstract>>
+      #Enemigo(nombre : String, vidaMaxima : int, nivel : int)
+      +atacaEnArea() boolean
+    }
+    class Orco {
+      -FUERZA_BRUTA : int = 8$
+      +Orco(nombre : String, vidaMaxima : int, nivel : int)
+      +calcularAtaque() int
+    }
+    class Dragon {
+      -ALIENTO_FUEGO : int = 15$
+      +Dragon(nombre : String, vidaMaxima : int, nivel : int)
+      +calcularAtaque() int
+      +atacaEnArea() boolean
+    }
+    class Posicion {
+      <<enumeration>>
+      FRENTE
+      ATRAS
+    }
+  }
+
+  namespace objetos {
+    class Objeto {
+      <<abstract>>
+      -nombre : String
+      -peso : int
+      #Objeto(nombre : String, peso : int)
+      +usar(personaje : Personaje)* void
+      +getNombre() String
+      +getPeso() int
+      +toString() String
+    }
+    class Arma {
+      -danoBase : int
+      -tipo : TipoArma
+      +Arma(nombre : String, peso : int, danoBase : int, tipo : TipoArma)
+      +usar(personaje : Personaje) void
+      +calcularBonus(personaje : Personaje) int
+      +getDanoBase() int
+      +getTipo() TipoArma
+      +toString() String
+    }
+    class Pocion {
+      -vidaRestaurada : int
+      +Pocion(nombre : String, peso : int, vidaRestaurada : int)
+      +usar(personaje : Personaje) void
+      +getVidaRestaurada() int
+      +toString() String
+    }
+    class Inventario {
+      -capacidadMaxima : int
+      -objetos : List~Objeto~
+      +Inventario(capacidadMaxima : int)
+      +agregar(objeto : Objeto) void
+      +quitar(objeto : Objeto) boolean
+      +contiene(objeto : Objeto) boolean
+      +getPesoActual() int
+      +listar() List~Objeto~
+      +vaciar() List~Objeto~
+      +getCapacidadMaxima() int
+    }
+    class TipoArma {
+      <<enumeration>>
+      ESPADA
+      BASTON
+      ARCO
+    }
+    class CapacidadExcedidaException {
+      +CapacidadExcedidaException(mensaje : String)
+    }
+  }
+
+  namespace juego {
+    class Equipo {
+      -nombre : String
+      -miembros : List~Personaje~
+      -disuelto : boolean
+      +MAX_MIEMBROS : int = 3$
+      +Equipo(nombre : String)
+      +agregar(personaje : Personaje) void
+      +quitar(personaje : Personaje) void
+      +disolver() void
+      +getMiembros() List~Personaje~
+      +getMiembrosVivos() List~Personaje~
+      +estaDisuelto() boolean
+      +getNombre() String
+    }
+    class Mazmorra {
+      -nombre : String
+      -equipo : Equipo
+      -participantes : List~Personaje~
+      -enemigos : List~Enemigo~
+      -oleadaActual : List~Enemigo~
+      -historial : List~RegistroCombate~
+      -objetosEnSuelo : List~Objeto~
+      -rondaActual : int
+      -terminada : boolean
+      +TAMANO_OLEADA : int = 3$
+      +Mazmorra(nombre : String, equipo : Equipo, enemigos : List~Enemigo~)
+      +ejecutarRonda() boolean
+      +estaTerminada() boolean
+      +getHistorial() List~RegistroCombate~
+      +mostrarObjetosSuelo() List~Objeto~
+      +getOleadaActual() List~Enemigo~
+      +equipoGano() boolean
+      +getRondaActual() int
+      +getNombre() String
+      -siguienteOleada() void
+      -elegirObjetivo() Personaje
+      -registrarAtaque(atacante : Entidad, objetivo : Entidad) void
+      -terminar() void
+      -primerEnemigoVivo() Enemigo
+    }
+    class RegistroCombate {
+      <<final>>
+      -ronda : int
+      -atacante : String
+      -objetivo : String
+      -dano : int
+      +RegistroCombate(ronda : int, atacante : String, objetivo : String, dano : int)
+      +getRonda() int
+      +getAtacante() String
+      +getObjetivo() String
+      +getDano() int
+      +toString() String
+    }
+    class EquipoLlenoException {
+      +EquipoLlenoException(mensaje : String)
+    }
+  }
+
+  %% Herencia
+  Entidad <|-- Personaje
+  Entidad <|-- Enemigo
+  Personaje <|-- Guerrero
+  Personaje <|-- Mago
+  Personaje <|-- Arquero
+  Enemigo <|-- Orco
+  Enemigo <|-- Dragon
+  Objeto <|-- Arma
+  Objeto <|-- Pocion
+
+  %% Composicion
+  Personaje "1" *-- "0..1" Inventario : posee
+  Mazmorra "1" *-- "0..*" RegistroCombate : historial
+
+  %% Agregacion
+  Inventario "1" o-- "0..*" Objeto : guarda
+  Equipo "0..1" o-- "0..3" Personaje : miembros
+  Mazmorra "1" o-- "1..*" Enemigo : enemigos
+  Mazmorra "1" o-- "0..*" Objeto : suelo
+
+  %% Asociacion
+  Mazmorra "0..1" --> "1" Equipo : recibe
+  Personaje "0..1" --> "0..1" Arma : armaEquipada
+  Arma "*" --> "1" TipoArma : tipo
+
+  %% Dependencias
+  Personaje ..> Posicion : usa
+  Inventario ..> CapacidadExcedidaException : lanza
+  Equipo ..> EquipoLlenoException : lanza
+
+  note for Entidad "atacar() esta SOBRECARGADO: atacar(objetivo) es el ataque normal y atacar(objetivo, bonus) suma un dano extra, como el del arma equipada"
+
+  %% Estilos
+  style Mazmorra fill:#F0FDF4,stroke:#4ADE80,stroke-width:2px
+  style Equipo fill:#ECFEFF,stroke:#22D3EE,stroke-width:2px
+  style RegistroCombate fill:#F5F3FF,stroke:#A78BFA,stroke-width:2px
+  style EquipoLlenoException fill:#FEF2F2,stroke:#F87171,stroke-width:2px
+  style Entidad fill:#FDF4FF,stroke:#E879F9,stroke-width:2px
+  style Personaje fill:#F0FDFA,stroke:#2DD4BF,stroke-width:2px
+  style Enemigo fill:#F5F3FF,stroke:#A78BFA,stroke-width:2px
+  style Guerrero fill:#FFF7ED,stroke:#FB923C,stroke-width:2px
+  style Mago fill:#ECFEFF,stroke:#22D3EE,stroke-width:2px
+  style Arquero fill:#F0FDF4,stroke:#4ADE80,stroke-width:2px
+  style Orco fill:#FEF2F2,stroke:#F87171,stroke-width:2px
+  style Dragon fill:#FEFCE8,stroke:#FACC15,stroke-width:2px
+  style Posicion fill:#EEF2FF,stroke:#818CF8,stroke-width:2px
+  style Inventario fill:#FDF4FF,stroke:#E879F9,stroke-width:2px
+  style Objeto fill:#F7FEE7,stroke:#A3E635,stroke-width:2px
+  style CapacidadExcedidaException fill:#FFF7ED,stroke:#FB923C,stroke-width:2px
+  style Pocion fill:#FFF1F2,stroke:#FB7185,stroke-width:2px
+  style Arma fill:#F0F9FF,stroke:#38BDF8,stroke-width:2px
+  style TipoArma fill:#F0FDFA,stroke:#2DD4BF,stroke-width:2px
